@@ -1,5 +1,6 @@
 // 登入畫面與首次設定。
 import { el, fill } from './dom.js';
+import { isValidPasscode, PASSCODE_RULE } from '../core/schema.js';
 import { state, login, commit, logout } from '../state/store.js';
 import { ApiError } from '../net/api.js';
 import { memberFields } from './members.js';
@@ -9,9 +10,11 @@ let lockTimer = null;
 export function mountLogin(host) {
   clearInterval(lockTimer);
   const pin = el('input', {
-    type: 'password', class: 'pin', inputMode: 'numeric', maxLength: 6, autocomplete: 'off',
-    ariaLabel: '6 位數密碼', placeholder: '••••••',
+    type: 'password', class: 'pin', maxLength: 64, autocomplete: 'off', autocapitalize: 'off', spellcheck: false,
+    ariaLabel: '全家共用的密碼', placeholder: '••••••',
   });
+  // 較長的密碼在手機上容易打錯，可以切換成看得到的文字。
+  const show = el('input', { type: 'checkbox', id: 'showpass', onchange: () => { pin.type = show.checked ? 'text' : 'password'; pin.focus(); } });
   const remember = el('input', { type: 'checkbox', id: 'remember' });
   const msg = el('p', { class: 'form-error', role: 'alert', text: state.bootError });
   const btn = el('button', { type: 'submit', class: 'btn primary wide' }, '進入');
@@ -37,7 +40,7 @@ export function mountLogin(host) {
 
   async function submit(ev) {
     ev.preventDefault();
-    if (!/^\d{6}$/.test(pin.value)) return (msg.textContent = '請輸入 6 位數字');
+    if (!isValidPasscode(pin.value)) return (msg.textContent = PASSCODE_RULE);
     btn.disabled = true;
     msg.textContent = '';
     try {
@@ -53,7 +56,11 @@ export function mountLogin(host) {
     }
   }
 
-  pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, '').slice(0, 6); });
+  pin.addEventListener('input', () => {
+    const v = pin.value.replace(/\s/g, '');
+    if (v !== pin.value) pin.value = v;
+    pin.classList.toggle('long', v.length > 8);
+  });
   fill(host, el('main', { class: 'gate' },
     el('div', { class: 'gate-card' },
       el('div', { class: 'gate-mark', ariaHidden: 'true' }, Array.from({ length: 28 }, (_, i) => el('i', { class: i < 13 ? 'p' : i === 13 ? 'n' : '' }))),
@@ -61,6 +68,7 @@ export function mountLogin(host) {
       el('p', { class: 'gate-sub', text: '一格一週，看見全家的時間。' }),
       el('form', { class: 'form', onsubmit: submit },
         pin,
+        el('label', { class: 'check', for: 'showpass' }, show, '顯示密碼'),
         el('label', { class: 'check', for: 'remember' }, remember, '在這台裝置記住我（90 天）'),
         btn,
         msg,

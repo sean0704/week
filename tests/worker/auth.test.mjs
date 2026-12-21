@@ -58,9 +58,42 @@ test('登入成功：回傳憑證、金鑰與資料；憑證可讀寫', async ()
   assert.equal(again.data.apiKey, FAKE_KEY);
 });
 
+test('較長的英數密碼：可登入、區分大小寫、錯誤照樣計數與鎖定', async () => {
+  await reset();
+  const LONG = 'Kite-Harbor-27x';
+  await call('POST', '/__test/pin', { body: { pin: LONG } });
+  try {
+    assert.equal((await call('POST', '/login', { body: { pin: PIN } })).status, 401, '原本的數字密碼不再有效');
+    assert.equal((await call('POST', '/login', { body: { pin: LONG.toLowerCase() } })).status, 401, '大小寫不同視為錯誤');
+    assert.equal((await call('POST', '/login', { body: { pin: LONG + 'x' } })).status, 401, '多一個字也是錯誤');
+    const ok = await call('POST', '/login', { body: { pin: LONG } });
+    assert.equal(ok.status, 200);
+    assert.equal((await call('GET', '/doc', { token: ok.data.token })).status, 200);
+    for (let i = 0; i < 5; i++) await call('POST', '/login', { body: { pin: 'wrong-guess-' + i } });
+    assert.equal((await call('POST', '/login', { body: { pin: LONG } })).status, 429, '錯 5 次後鎖定');
+    // 不合規則的輸入一律 400，且不經過比對
+    for (const pin of ['abc12', 'has space1', '密碼密碼密碼密碼', 'x'.repeat(65), 'tab\tinside']) {
+      assert.equal((await call('POST', '/login', { body: { pin } })).status, 400, JSON.stringify(pin));
+    }
+  } finally {
+    await call('POST', '/__test/pin', { body: { pin: null } });
+  }
+});
+
+test('密碼設定不合規則（太短）時，服務維持關閉', async () => {
+  await reset();
+  await call('POST', '/__test/pin', { body: { pin: '12345' } });
+  try {
+    assert.equal((await call('POST', '/login', { body: { pin: '12345' } })).status, 503);
+    assert.equal((await call('GET', '/doc')).status, 503);
+  } finally {
+    await call('POST', '/__test/pin', { body: { pin: null } });
+  }
+});
+
 test('格式不對的密碼不計入錯誤次數', async () => {
   await reset();
-  for (const pin of ['12345', '1234567', 'abcdef', 123456, null, '']) {
+  for (const pin of ['12345', 'ab cd12', 'x'.repeat(65), 123456, null, '']) {
     assert.equal((await call('POST', '/login', { body: { pin } })).status, 400);
   }
   assert.equal((await state()).compares, 0);

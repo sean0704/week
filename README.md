@@ -1,6 +1,6 @@
 # 人生週期表
 
-把一生畫成一格一週的格子，用一句話請 AI 把未來的事記上去。全家（1–4 人）共用一個 6 位數密碼與同一份資料。
+把一生畫成一格一週的格子，用一句話請 AI 把未來的事記上去。全家（1–4 人）共用一組密碼與同一份資料。
 
 - 網頁：GitHub Pages（原生 HTML／CSS／JavaScript，沒有建置步驟，也不載入任何外部套件）
 - 後端：Cloudflare Worker＋SQLite Durable Object（檢查密碼、保管 Claude API 金鑰與家庭資料）
@@ -75,7 +75,7 @@ npm run test:worker  # 需要先啟動 wrangler dev：登入、鎖定、同時�
 | 2 | 在 Console 建立專用的 workspace，設定每月花費上限，並在裡面建立 API 金鑰。 |
 | 3 | `cd worker && npx wrangler login` |
 | 4 | `npx wrangler deploy`（網址為 `https://week.sean0704.workers.dev`） |
-| 5 | 在**自己的終端機**設定兩個 Secret（依提示貼上，不會顯示在畫面上）：<br>`npx wrangler secret put FAMILY_PIN`（6 位數字）<br>`npx wrangler secret put ANTHROPIC_API_KEY` |
+| 5 | 在**自己的終端機**設定兩個 Secret（依提示貼上，不會顯示在畫面上）：<br>`npx wrangler secret put FAMILY_PIN`（6 到 64 個英文字母、數字或符號，不含空白；區分大小寫）<br>`npx wrangler secret put ANTHROPIC_API_KEY` |
 | 6 | 推送到 GitHub，並在 repo 的 Settings > Pages 選擇 `main` 分支根目錄 |
 | 7 | 開啟 `https://sean0704.github.io/week/` 登入、建立成員 |
 
@@ -131,6 +131,8 @@ ANTHROPIC_API_KEY=... node tests/ai-eval/run.mjs
 **成員**：內部以固定編號（m1、m2…）辨識，改稱呼或別名不影響事項。移除成員時，只屬於他的事項一併移除、多人事項把他移出，整個動作可以一次復原。「全家」的事項永遠包含當下的所有成員。
 
 **同時修改**：兩台裝置改不同事項會自動合併；改到同一筆時，後送出的那一方會看到「這筆已被其他人修改」，資料不會被靜靜蓋掉。
+
+**密碼**：6 到 64 個英文字母、數字或符號（不含空白），區分大小寫。純數字 6 位只有 100 萬種組合，建議至少混用英文字母；避開生日、電話與規律字串。
 
 **登入**：連續輸錯 5 次鎖定 15 分鐘，之後再犯依序為 1 小時、4 小時、24 小時；計數是全域的（不分 IP）。鎖定期間已登入的裝置照常使用。未勾「記住我」的登入在關閉分頁或 12 小時後失效；勾選後為 90 天，使用時自動延長。
 

@@ -2,7 +2,7 @@
 // 注意：不記錄任何請求內容、密碼、金鑰、憑證或家庭資料。
 import { DurableObject } from 'cloudflare:workers';
 import { applyOps, OpError } from '../../js/core/ops.js';
-import { emptyDoc, validateDoc, docBytes, cleanText, LIMITS } from '../../js/core/schema.js';
+import { emptyDoc, validateDoc, docBytes, cleanText, LIMITS, isValidPasscode, PASSCODE_RULE } from '../../js/core/schema.js';
 
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const MAX_FAILS = 5;
@@ -76,7 +76,7 @@ export class FamilyDO extends DurableObject {
   // 目前的密碼。指紋改變（＝換過密碼）時，所有登入憑證失效並解除鎖定。
   async pinState() {
     const pin = this.devPin ?? this.env.FAMILY_PIN;
-    if (typeof pin !== 'string' || !/^\d{6}$/.test(pin)) return null;
+    if (!isValidPasscode(pin)) return null;
     if (this.pinCache?.pin !== pin) {
       let salt = this.meta('salt');
       if (!salt) {
@@ -140,7 +140,7 @@ export class FamilyDO extends DurableObject {
   async login(request, pinState) {
     const body = await readBody(request);
     const pin = body?.pin;
-    if (typeof pin !== 'string' || !/^\d{6}$/.test(pin)) return err(400, 'bad_request', '請輸入 6 位數密碼');
+    if (!isValidPasscode(pin)) return err(400, 'bad_request', PASSCODE_RULE);
     const remember = body.remember === true;
     // 需要 await 的運算先做完；下面這段到回應為止完全同步，
     // 同時湧入的請求會逐一檢查與計數，不會漏算。

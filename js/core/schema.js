@@ -126,3 +126,7 @@ export function validateDoc(doc) {
 export function docBytes(doc) {
   return new TextEncoder().encode(JSON.stringify(doc)).length;
 }
+
+// 全家共用的密碼：6 到 64 個英文字母、數字或符號（不含空白與中文）。網頁與 Worker 共用同一條規則。
+export const PASSCODE_RULE = '密碼是 6 到 64 個英文字母、數字或符號，不含空白';
+export const isValidPasscode = (s) => typeof s === 'string' && /^[\x21-\x7E]{6,64}$/.test(s);

@@ -16,6 +16,7 @@ export const state = {
   serverDoc: emptyDoc(), // 伺服器確認過的
   selected: 'family',
   view: 'upcoming', // 手機分頁：upcoming | overview
+  theme: 'auto', // 外觀：auto（跟隨裝置）| light | dark；只記在這台裝置
   save: 'saved', // saved | saving | failed
   saveMessage: '',
   pending: [],
@@ -55,6 +56,31 @@ export function setSelected(id) {
   state.selected = id;
   write(localStorage, 'selected', id);
   notify();
+}
+
+// 外觀：auto 時不加屬性，交給 CSS 依裝置設定決定。
+const THEME_PAPER = { light: '#f7f2e8', dark: '#1b1d24' };
+function applyTheme() {
+  const t = state.theme;
+  if (t === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t;
+  for (const m of document.querySelectorAll('meta[name="theme-color"]')) {
+    const own = /dark/.test(m.media) ? 'dark' : 'light';
+    m.content = THEME_PAPER[t === 'auto' ? own : t];
+  }
+}
+export function setTheme(t) {
+  state.theme = t === 'light' || t === 'dark' ? t : 'auto';
+  write(localStorage, 'theme', state.theme === 'auto' ? null : state.theme);
+  applyTheme();
+  notify();
+}
+if (typeof document !== 'undefined') {
+  const saved = read(localStorage, 'theme');
+  state.theme = saved === 'light' || saved === 'dark' ? saved : 'auto';
+  applyTheme();
+  // 跟隨裝置時，裝置切換深淺色後重畫格子（格子是畫布，不會自動換色）。
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => notify()); } catch { /* 舊瀏覽器 */ }
 }
 
 export function setView(v) {

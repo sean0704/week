@@ -15,8 +15,9 @@
   --serif: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti TC", "Noto Serif TC", "PMingLiU", serif;
   color-scheme: light dark;
 }
+/* 深色：跟隨裝置（未指定時），或由選單的「外觀」指定。兩段內容必須相同。 */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #1b1d24;
     --surface: #252833;
     --ink: #ece6d8;
@@ -31,6 +32,22 @@
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
   }
 }
+:root[data-theme="dark"] {
+  --paper: #1b1d24;
+  --surface: #252833;
+  --ink: #ece6d8;
+  --muted: #a0a3b3;
+  --line: #363a49;
+  --cell: #313542;
+  --accent: #f0924a;
+  --accent-ink: #1b1d24;
+  --danger: #ef8a78;
+  --ok: #7fcfa8;
+  --warn-bg: #3a3222;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -353,3 +370,5 @@ button { cursor: pointer; }
 
 .save { transition: opacity .4s; }
 .save.idle { opacity: 0; pointer-events: none; }
+
+.menu-pref { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; padding: .25rem .25rem .5rem; }

@@ -1,7 +1,7 @@
 // 主畫面：上方成員切換、統計、總覽、近期清單與選單。
 import { el, icon, ICONS, fmtInt, fill, put } from './dom.js';
-import { colorOf } from './colors.js';
-import { state, setSelected, setView, retrySave, logout } from '../state/store.js';
+import { colorOf, cssVar } from './colors.js';
+import { state, setSelected, setView, setTheme, retrySave, logout } from '../state/store.js';
 import { todayLocal, lifeStats, lifeEnd, diffDays, ageOn } from '../core/dates.js';
 import { mountGrid } from './grid.js';
 import { mountFamily } from './familyview.js';
@@ -46,6 +46,22 @@ function legend() {
   return el('p', { class: 'legend', ariaHidden: 'true' }, item('past', '已過'), item('now', '本週'), item('future', '未來'), item('once', '單次'), item('recur', '週期'), item('age', '里程碑'));
 }
 
+// 外觀切換：只記在這台裝置，不影響其他家人。
+function themePicker() {
+  const opts = [['auto', '跟隨裝置'], ['light', '淺色'], ['dark', '深色']];
+  const btns = opts.map(([v, text]) => el('button', {
+    type: 'button', class: 'seg-btn' + (state.theme === v ? ' on' : ''), text,
+    onclick: () => {
+      setTheme(v);
+      btns.forEach((b, i) => { const on = opts[i][0] === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    },
+  }));
+  btns.forEach((b, i) => b.setAttribute('aria-pressed', String(opts[i][0] === state.theme)));
+  return el('div', { class: 'menu-pref' },
+    el('span', {}, el('span', { class: 'menu-title', text: '外觀' }), el('span', { class: 'menu-sub', text: '　只影響這台裝置' })),
+    el('div', { class: 'seg', role: 'group', ariaLabel: '外觀' }, ...btns));
+}
+
 function openMenu() {
   const go = (fn) => () => { closeAll(); fn(); };
   openSheet({
@@ -57,6 +73,7 @@ function openMenu() {
         row('備份與版本', '匯出／匯入 JSON、還原到之前的版本', go(openBackup)),
         row('登出這台裝置', '下次需要重新輸入密碼', () => { closeAll(); logout(); }),
         row('登出所有裝置', '全家每台裝置都需要重新輸入密碼', () => { closeAll(); logout(true); }),
+        themePicker(),
       ));
     },
   });
@@ -132,7 +149,8 @@ export function mountApp(host) {
   for (const b of nodes.bottom.children) b.classList.toggle('on', b.dataset.view === state.view);
   syncCommand();
   // 資料或選取沒變時，不重畫格子與清單。
-  const key = JSON.stringify([state.version, state.pending.length, state.selected, today, doc]);
+  // 底色也算進去：切換深淺色後格子（畫布）要重畫。
+  const key = JSON.stringify([state.version, state.pending.length, state.selected, today, doc, cssVar('--paper')]);
   if (key === lastKey) return;
   lastKey = key;
   paintWho(doc);

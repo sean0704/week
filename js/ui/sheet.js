@@ -220,7 +220,8 @@ export function openItemForm({ item = null, occ = null, who = null, start = null
     const btn = (label, on, click, m) => el('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), ariaPressed: String(on), onclick: click },
       m ? el('span', { class: 'dot', style: { background: colorOf(m) } }) : null, label);
     fill(whoBox, 
-      doc.members.length > 1 ? btn('全家', whoSel === 'family', () => { whoSel = 'family'; drawWho(); }) : null,
+      // 只有一位成員時也能選「全家」：之後加入的家人會自動包含在內。
+      btn('全家', whoSel === 'family', () => { whoSel = 'family'; drawWho(); }),
       ...doc.members.map((m) => btn(m.name, whoSel !== 'family' && whoSel.includes(m.id), () => {
         const cur = whoSel === 'family' ? [] : whoSel;
         whoSel = cur.includes(m.id) ? cur.filter((x) => x !== m.id) : [...cur, m.id];

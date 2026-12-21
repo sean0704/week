@@ -1,0 +1,4 @@
+# 複製成 .dev.vars 供本機開發使用（.dev.vars 不會進 Git）。這裡只能放假的值。
+FAMILY_PIN="<六位數字的假密碼>"
+ANTHROPIC_API_KEY="<假的金鑰字串>"
+ENVIRONMENT="development"

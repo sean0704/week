@@ -1,0 +1,17 @@
+{
+  // 人生週期表的後端：檢查密碼、保管 API key、保管家庭資料。
+  // 密碼與金鑰用 `wrangler secret put` 設定，不放在這個檔案。
+  "name": "week",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "FAMILY", "class_name": "FamilyDO" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FamilyDO"] }],
+  "vars": {
+    "ALLOWED_ORIGIN": "https://sean0704.github.io"
+  },
+  "observability": { "enabled": false }
+}

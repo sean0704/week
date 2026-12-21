@@ -1,0 +1,51 @@
+// Claude structured output 的 JSON schema。
+// 為了避開「聯集型別參數上限」，不使用 null：數字用 0、字串用 "" 或 "none" 代表「沒有指定」。
+
+const str = (description) => ({ type: 'string', description });
+const int = (description) => ({ type: 'integer', description });
+const en = (values, description) => ({ type: 'string', enum: values, description });
+const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
+
+export const WHEN_SCHEMA = obj({
+  type: en(['none', 'once', 'recurring', 'age'], 'none＝不變更時間（僅 update 可用）；once＝單次；recurring＝週期；age＝依年齡的人生里程碑'),
+  year_ref: en(['unspecified', 'absolute', 'offset'], '年份怎麼說的：沒說／西元年／相對今年（明年＝offset 1、去年＝offset -1、今年＝offset 0）'),
+  year_value: int('year_ref 為 absolute 時填西元年；offset 時填差幾年；否則填 0'),
+  month: int('1–12；沒說填 0'),
+  day: int('1–31；沒說填 0'),
+  part: en(['none', 'early', 'mid', 'late'], '月初／上旬＝early、月中／中旬＝mid、月底／下旬＝late'),
+  season: en(['none', 'winter_break', 'summer_break', 'spring', 'summer', 'autumn', 'winter'], '寒假、暑假或四季'),
+  relative_unit: en(['none', 'day', 'week', 'month', 'year'], '相對今天的說法：三天後＝day、下週＝week、下個月＝month'),
+  relative_amount: int('相對的數量，例如下週＝1、三天後＝3、上個月＝-1；沒有填 0'),
+  weekday: int('星期幾，1＝週一 … 7＝週日；沒說填 0'),
+  duration_days: int('持續幾天，例如出國七天＝7；沒說填 0'),
+  every: int('週期的間隔數，例如每三年＝3、每年＝1；不是週期填 0'),
+  unit: en(['none', 'year', 'month', 'week'], '週期單位'),
+  age: int('type 為 age 時的歲數，例如 60 歲退休＝60；否則填 0'),
+});
+
+export const OP_SCHEMA = obj({
+  action: en(['add', 'update', 'delete', 'complete'], '新增／修改既有事項／刪除既有事項／標記既有事項完成'),
+  target_id: str('update、delete、complete 時填既有事項的 id（必須來自提供的清單）；add 填空字串'),
+  title: str('事項的簡短名稱（不含時間與人名）；update 時不改名稱就填空字串'),
+  who: obj({
+    scope: en(['current', 'family', 'members', 'unchanged'], '沒說是誰＝current；說全家／大家＝family；說了稱呼或別名＝members；update 不改對象＝unchanged'),
+    member_ids: { type: 'array', items: { type: 'string' }, description: 'scope 為 members 時填成員 id；否則空陣列' },
+  }),
+  when: WHEN_SCHEMA,
+});
+
+export const COMMAND_SCHEMA = obj({
+  understood: { type: 'boolean', description: '完全無法理解或與行程記事無關時為 false' },
+  ops: { type: 'array', items: OP_SCHEMA },
+  assumptions: { type: 'array', items: { type: 'string' }, description: '資訊不足時你採用的假設，每條一句、繁體中文、20 字以內；沒有就空陣列' },
+});
+
+export const SUGGEST_SCHEMA = obj({
+  suggestions: {
+    type: 'array',
+    items: obj({
+      label: str('按鈕文字，12 字以內，例如「每年健康檢查」'),
+      op: OP_SCHEMA,
+    }),
+  },
+});

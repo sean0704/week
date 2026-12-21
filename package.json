@@ -1,0 +1,11 @@
+{
+  "name": "week",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:tz": "TZ=Etc/GMT+12 node --test \"tests/unit/*.test.mjs\" && TZ=Pacific/Kiritimati node --test \"tests/unit/*.test.mjs\" && TZ=Asia/Taipei node --test \"tests/unit/*.test.mjs\"",
+    "test:worker": "node --test --test-concurrency=1 \"tests/worker/*.test.mjs\"",
+    "dev": "node tools/dev-server.mjs"
+  }
+}

@@ -126,6 +126,16 @@ export function upcoming(doc, today, horizonDays, scope = 'family') {
   return [...rows.values()].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.item.title.localeCompare(b.item.title)));
 }
 
+// 回顧：已經過去的單次事項與里程碑（由近到遠）。週期事件次數太多，不列入。
+export function pastEvents(doc, today, scope = 'family') {
+  if (!doc.members.length) return [];
+  const lo = doc.members.reduce((d, m) => (m.birth < d ? m.birth : d), today);
+  const hi = addDays(today, -1);
+  return itemsInRange(doc, scope === 'family' ? null : scope, lo, hi)
+    .filter((r) => r.item.when.type !== 'recur' && r.end <= hi)
+    .reverse();
+}
+
 // 某段日期內與成員有關的事項（格子面板用）。memberId 為 null 時看所有成員。
 export function itemsInRange(doc, memberId, lo, hi) {
   const rows = new Map();

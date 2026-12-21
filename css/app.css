@@ -340,3 +340,10 @@ button { cursor: pointer; }
   .attach { grid-area: attach; }
   .opts { grid-area: opts; }
 }
+
+/* ---- 回顧 ---- */
+.past-title { margin-top: 1.6rem; }
+.past-list .done-box { display: none; }
+.past-list .occ-main { padding-left: .1rem; }
+.occ-ago { color: var(--muted); }
+.past-more { margin-top: .5rem; }

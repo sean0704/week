@@ -84,31 +84,37 @@ export function resolveWhen(spec, today) {
   }
   if (rel.unit === 'year' && relAmt != null && year == null) year = t.y + relAmt;
 
-  // 沒說年份時，取下一個尚未過去的時間。
-  const pickYear = (endOf) => {
+  // 沒說年份時：未來的事取下一個尚未過去的時間；已經發生的事（past）取最近一次已開始的時間。
+  const past = spec.past === true;
+  const pickYear = (endOf, startOf) => {
     if (year != null) return year;
+    if (past) {
+      const y = startOf(t.y) <= today ? t.y : t.y - 1;
+      notes.push(y === t.y ? `沒說年份，當作今年（${y}）` : `沒說年份，當作去年（${y}）`);
+      return y;
+    }
     const y = endOf(t.y) >= today ? t.y : t.y + 1;
     if (y !== t.y) notes.push(`沒說年份，當作明年（${y}）`);
     return y;
   };
 
   if (season) {
-    const y = pickYear((yy) => seasonWindow(season, yy).end);
+    const y = pickYear((yy) => seasonWindow(season, yy).end, (yy) => seasonWindow(season, yy).start);
     const w = seasonWindow(season, y);
     return { when: { type: 'once', start: w.start, end: w.end, precision: 'season' }, notes };
   }
   if (month && day) {
-    const y = pickYear((yy) => clampDate(yy, month, day));
+    const y = pickYear((yy) => clampDate(yy, month, day), (yy) => clampDate(yy, month, day));
     const start = clampDate(y, month, day);
     return { when: { type: 'once', start, end: addDays(start, (dur ?? 1) - 1), precision: 'day' }, notes };
   }
   if (month && part) {
-    const y = pickYear((yy) => partRange(yy, month, part, 0).end);
+    const y = pickYear((yy) => partRange(yy, month, part, 0).end, (yy) => partRange(yy, month, part, 0).start);
     const r = partRange(y, month, part, dur ?? 0);
     return { when: { type: 'once', start: r.start, end: r.end, precision: 'part' }, notes };
   }
   if (month) {
-    const y = pickYear((yy) => monthEnd(yy, month));
+    const y = pickYear((yy) => monthEnd(yy, month), (yy) => fmt(yy, month, 1));
     return { when: { type: 'once', start: fmt(y, month, 1), end: monthEnd(y, month), precision: 'month' }, notes };
   }
   if (day || part) {
@@ -122,7 +128,9 @@ export function resolveWhen(spec, today) {
       }
       return partRange(y, m, part, dur ?? 0);
     };
-    if (year == null && at(idx).end < today) idx += 1;
+    if (year == null && past) {
+      if (at(idx).start > today) idx -= 1;
+    } else if (year == null && at(idx).end < today) idx += 1;
     const r = at(idx);
     return { when: { type: 'once', start: r.start, end: r.end, precision: day ? 'day' : 'part' }, notes };
   }

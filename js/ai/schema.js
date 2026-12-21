@@ -21,6 +21,7 @@ export const WHEN_SCHEMA = obj({
   every: int('週期的間隔數，例如每三年＝3、每年＝1；不是週期填 0'),
   unit: en(['none', 'year', 'month', 'week'], '週期單位'),
   age: int('type 為 age 時的歲數，例如 60 歲退休＝60；否則填 0'),
+  tense: en(['unspecified', 'future', 'past'], '事情是否已經發生：明確是過去的事（去了、已經、當年、出生、證書或紀錄上的日期）填 past；明確是未來填 future；看不出來填 unspecified'),
 });
 
 export const OP_SCHEMA = obj({

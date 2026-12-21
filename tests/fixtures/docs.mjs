@@ -23,7 +23,7 @@ export function familyDoc(count = 4) {
 // AI when 物件的哨兵預設值。
 export const W0 = {
   type: 'none', year_ref: 'unspecified', year_value: 0, month: 0, day: 0, part: 'none', season: 'none',
-  relative_unit: 'none', relative_amount: 0, weekday: 0, duration_days: 0, every: 0, unit: 'none', age: 0,
+  relative_unit: 'none', relative_amount: 0, weekday: 0, duration_days: 0, every: 0, unit: 'none', age: 0, tense: 'unspecified',
 };
 export const aiOp = (action, o = {}) => ({
   action, target_id: '', title: '', who: { scope: 'current', member_ids: [] }, ...o, when: { ...W0, ...(o.when ?? {}) },

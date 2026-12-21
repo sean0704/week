@@ -115,14 +115,18 @@ test('惡意字串只會被當成純文字標題', () => {
   assert.equal(applyOps(doc, p.ops).doc.items.at(-1).title, p.ops[0].item.title);
 });
 
-test('送給 AI 的內容不含生日，只含整數年齡與未結束的事項', () => {
+test('送給 AI 的內容不含生日、只含整數年齡；未結束的事項優先，過去的事項由近到遠且有上限', () => {
   const doc = seeded();
   doc.items.push(item('old001', '很久以前', ['m1'], once('2020-01-01')));
   const c = buildContext(doc, 'm1', TODAY);
   const text = commandMessage(doc, 'm1', TODAY, '測試');
   for (const m of doc.members) assert.ok(!text.includes(m.birth));
   assert.deepEqual(c.members[0], { id: 'm1', name: '成員1', aliases: [], age: 46 });
-  assert.deepEqual(c.items.map((i) => i.id), ['i_trip01', 'i_chk001']);
+  assert.deepEqual(c.items.map((i) => i.id), ['i_trip01', 'i_chk001', 'i_old001']);
+  for (let i = 0; i < 80; i++) doc.items.push(item('past' + String(i).padStart(3, '0'), '往事' + i, ['m1'], once(`19${90 + (i % 10)}-01-${String(1 + (i % 28)).padStart(2, '0')}`)));
+  const big = buildContext(doc, 'm1', TODAY).items;
+  assert.equal(big.length, 2 + 60);
+  assert.equal(big[2].id, 'i_old001'); // 最近的過去事項排最前
   assert.equal(c.weekday, '週一');
 });
 

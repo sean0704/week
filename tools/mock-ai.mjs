@@ -14,7 +14,7 @@ const N = '(\\d+|[一二兩三四五六七八九十]+)';
 
 const W0 = {
   type: 'none', year_ref: 'unspecified', year_value: 0, month: 0, day: 0, part: 'none', season: 'none',
-  relative_unit: 'none', relative_amount: 0, weekday: 0, duration_days: 0, every: 0, unit: 'none', age: 0,
+  relative_unit: 'none', relative_amount: 0, weekday: 0, duration_days: 0, every: 0, unit: 'none', age: 0, tense: 'unspecified',
 };
 
 function parseWhen(text) {
@@ -38,6 +38,8 @@ function parseWhen(text) {
   });
   hit(/每半年/, () => { w.type = 'recurring'; w.every = 6; w.unit = 'month'; });
   hit(/(\d{4})\s*年/, (m) => { w.year_ref = 'absolute'; w.year_value = +m[1]; });
+  hit(new RegExp(`${N}\\s*年前`), (m) => { w.year_ref = 'offset'; w.year_value = -num(m[1]); w.tense = 'past'; });
+  if (/去了|出生|已經|當年|那年|去年|前年/.test(rest)) w.tense = 'past';
   hit(/大後年|後年|明年|今年|去年/, (m) => { w.year_ref = 'offset'; w.year_value = { 大後年: 3, 後年: 2, 明年: 1, 今年: 0, 去年: -1 }[m[0]]; });
   hit(/寒假|暑假|春天|夏天|秋天|冬天/, (m) => { w.season = { 寒假: 'winter_break', 暑假: 'summer_break', 春天: 'spring', 夏天: 'summer', 秋天: 'autumn', 冬天: 'winter' }[m[0]]; });
   hit(new RegExp(`${N}\\s*月`), (m) => { w.month = num(m[1]); });

@@ -1,8 +1,11 @@
 // 近期清單：接下來一年內的事項。
 import { el, fill } from './dom.js';
 import { occurrenceRow, openItemForm } from './sheet.js';
-import { upcoming } from '../core/expand.js';
+import { upcoming, pastEvents } from '../core/expand.js';
 import { addDays, weekday, parse, monthEnd } from '../core/dates.js';
+
+const PAST_PAGE = 8;
+let showAllPast = false;
 
 export function mountUpcoming(host, { doc, today, selected }) {
   const rows = upcoming(doc, today, 366, selected);
@@ -29,7 +32,7 @@ export function mountUpcoming(host, { doc, today, selected }) {
 
   const out = [el('h2', { class: 'pane-title', text: '近期' })];
   if (!rows.length) {
-    out.push(el('p', { class: 'empty', text: '接下來一年還沒有事項。在下方輸入一句話，或點選建議就能加入。' }));
+    out.push(el('p', { class: 'empty', text: '接下來一年還沒有事項。說一句話、選一張圖，或點選建議就能加入；過去的事（例如哪一年結婚）也可以記。' }));
   }
   for (const g of groups) {
     if (!g.list.length) continue;
@@ -40,6 +43,25 @@ export function mountUpcoming(host, { doc, today, selected }) {
       if (rt) li.querySelector('.occ-meta').append(el('span', { class: 'occ-remain', text: rt }));
       return li;
     })));
+  }
+  // 回顧：已經過去的事
+  const past = pastEvents(doc, today, selected);
+  if (past.length) {
+    const t0 = parse(today).y;
+    const shown = showAllPast ? past : past.slice(0, PAST_PAGE);
+    out.push(el('h2', { class: 'pane-title past-title', text: '回顧' }));
+    out.push(el('ul', { class: 'occ-list past-list' }, shown.map((r) => {
+      const li = occurrenceRow(r, { doc, onEdit: (it, o) => openItemForm({ item: it, occ: o }) });
+      const years = t0 - parse(r.start).y;
+      if (years >= 1) li.querySelector('.occ-meta').append(el('span', { class: 'occ-ago', text: `${years} 年前` }));
+      return li;
+    })));
+    if (past.length > PAST_PAGE) {
+      out.push(el('button', {
+        type: 'button', class: 'btn small past-more',
+        onclick: () => { showAllPast = !showAllPast; mountUpcoming(host, { doc, today, selected }); },
+      }, showAllPast ? '收起' : `顯示全部 ${past.length} 筆`));
+    }
   }
   fill(host, ...out);
 }

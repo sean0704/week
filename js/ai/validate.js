@@ -36,6 +36,7 @@ export function toSpec(w) {
     every: pos(w.every),
     unit: none(w.unit),
     age: type === 'age' && Number.isInteger(w.age) ? w.age : null,
+    past: lower(w.tense) === 'past',
   };
 }
 

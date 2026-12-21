@@ -351,3 +351,5 @@ button { cursor: pointer; }
 /* 較長的密碼：縮小字距與字級，避免超出輸入框 */
 .pin.long { font-size: 1.15rem; letter-spacing: .08em; padding: 0 .8rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .gate-card .check { min-height: 36px; }
+
+.pin::placeholder { font-size: 1rem; letter-spacing: .1em; font-family: var(--sans); color: var(--muted); opacity: .7; }

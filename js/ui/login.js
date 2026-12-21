@@ -11,7 +11,7 @@ export function mountLogin(host) {
   clearInterval(lockTimer);
   const pin = el('input', {
     type: 'password', class: 'pin', maxLength: 64, autocomplete: 'off', autocapitalize: 'off', spellcheck: false,
-    ariaLabel: '全家共用的密碼', placeholder: '••••••',
+    ariaLabel: '全家共用的密碼', placeholder: '輸入密碼', // 提示文字不可透露密碼長度
   });
   // 較長的密碼在手機上容易打錯，可以切換成看得到的文字。
   const show = el('input', { type: 'checkbox', id: 'showpass', onchange: () => { pin.type = show.checked ? 'text' : 'password'; pin.focus(); } });

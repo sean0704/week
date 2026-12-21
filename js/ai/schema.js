@@ -49,3 +49,18 @@ export const SUGGEST_SCHEMA = obj({
     }),
   },
 });
+
+// 圖片辨識：有把握的放 ops（直接執行），不確定的放 options（讓使用者點選後才執行）。
+export const IMAGE_SCHEMA = obj({
+  understood: { type: 'boolean', description: '圖片中完全找不到可記錄的日期或事項時為 false' },
+  ops: { type: 'array', items: OP_SCHEMA, description: '有把握的事項，會直接記下' },
+  options: {
+    type: 'array',
+    description: '不確定的事項：字跡看不清、日期或對象有多種解讀、或不確定使用者是否想記下。會列出讓使用者自己選',
+    items: obj({
+      reason: str('為什麼不確定，繁體中文、16 字以內，例如「日期看不清楚」「可能是別人的行程」'),
+      op: OP_SCHEMA,
+    }),
+  },
+  assumptions: { type: 'array', items: { type: 'string' }, description: '你採用的假設，每條一句、繁體中文、20 字以內；沒有就空陣列' },
+});

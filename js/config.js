@@ -4,6 +4,8 @@ export const AI = {
   effort: 'low', // 思考深度：low / medium / high
   maxTokens: 16000,
   timeoutMs: 30000,
+  imageTimeoutMs: 90000,   // 圖片辨識較久
+  imageMaxEdge: 2000,      // 送出前把圖片長邊縮到這個像素數
   // 被安全機制拒答時，由 API 自動改用備援模型（Haiku 不支援，會自動略過）。
   refusalFallback: true,
   apiVersion: '2026-10-21',

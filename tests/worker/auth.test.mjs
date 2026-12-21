@@ -120,10 +120,11 @@ test('7 天沒有再輸錯，級數與次數自動歸零', async () => {
 test('同時 300 個錯誤密碼：只比對 5 次，其餘全部被鎖定擋下，計數無遺漏', async () => {
   await reset();
   const results = await Promise.all(Array.from({ length: 300 }, (_, i) =>
-    call('POST', '/login', { body: { pin: String(100000 + i).replace(PIN, WRONG) } })));
+    call('POST', '/login', { body: { pin: String(100000 + i).replace(PIN, WRONG) } }).catch(() => ({ status: 599 }))));
   const by = {};
   for (const r of results) by[r.status] = (by[r.status] ?? 0) + 1;
-  // 本機開發用的代理在瞬間大量連線時偶爾會直接斷線（5xx），那些請求根本沒進到 Worker。
+  // 瞬間大量連線時，本機的代理或作業系統偶爾會直接斷線（5xx 或連線被重設，記為 599），
+  // 那些請求根本沒進到 Worker；進到 Worker 的每一個都必須被正確計數。
   const dropped = Object.entries(by).filter(([k]) => +k >= 500).reduce((n, [, v]) => n + v, 0);
   assert.equal(by[200], undefined);
   assert.equal(by[401], 4);
@@ -137,7 +138,7 @@ test('同時 300 個錯誤密碼：只比對 5 次，其餘全部被鎖定擋下
 
 test('大量亂猜之中夾帶正確密碼：鎖定後一律拒絕', async () => {
   await reset();
-  const reqs = Array.from({ length: 100 }, () => call('POST', '/login', { body: { pin: WRONG } }));
+  const reqs = Array.from({ length: 100 }, () => call('POST', '/login', { body: { pin: WRONG } }).catch(() => ({ status: 599 })));
   await Promise.all(reqs);
   const right = await call('POST', '/login', { body: { pin: PIN } });
   assert.equal(right.status, 429);

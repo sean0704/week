@@ -82,11 +82,11 @@ function pickOccurrence(item, doc, today) {
 
 // result：AI 的 JSON。ctx：{ doc, selected, today, newId }。
 // 回傳 { ops, lines, notes }。
-export function planFromAI(result, ctx) {
+export function planFromAI(result, ctx, { maxOps = MAX_OPS } = {}) {
   if (!result || result.understood !== true || !Array.isArray(result.ops) || result.ops.length === 0) {
     throw new PlanError(NOT_UNDERSTOOD);
   }
-  if (result.ops.length > MAX_OPS) throw new PlanError('一次最多處理 10 件事，請分開說');
+  if (result.ops.length > maxOps) throw new PlanError(`一次最多處理 ${maxOps} 件事，請分開說`);
   const ops = [], lines = [], notes = [];
   const touched = new Set();
   for (const a of Array.isArray(result.assumptions) ? result.assumptions.slice(0, 4) : []) {
@@ -151,4 +151,66 @@ export function planFromAI(result, ctx) {
     throw e;
   }
   return { ops, lines, notes: [...new Set(notes)].slice(0, 4) };
+}
+
+export const IMAGE_EMPTY = '圖片裡找不到可以記下的日期或事項';
+const MAX_IMAGE_OPS = 30, MAX_OPTIONS = 8;
+
+const sameItem = (a, b) => a.title === b.title && JSON.stringify(a.who) === JSON.stringify(b.who) && JSON.stringify(a.when) === JSON.stringify(b.when);
+
+// 把單一個 AI op 轉成計畫；不合格回傳 null。
+function planOne(raw, ctx) {
+  try {
+    return planFromAI({ understood: true, ops: [raw], assumptions: [] }, ctx);
+  } catch (e) {
+    if (e instanceof PlanError) return null;
+    throw e;
+  }
+}
+
+// 圖片辨識的結果：逐筆驗證，不合格或重複的略過（一張圖常有十幾筆，不因一筆有問題就全部作廢）。
+// 回傳 { ops, lines, notes, options: [{ text, reason, op }], skipped, duplicates }；
+// ops 與 options 都是空的時候丟出 PlanError。
+export function planImage(result, ctx) {
+  if (!result || typeof result !== 'object') throw new PlanError(IMAGE_EMPTY);
+  const ops = [], lines = [], notes = [], options = [];
+  const touched = new Set(), added = [];
+  let skipped = 0, duplicates = 0;
+  for (const a of Array.isArray(result.assumptions) ? result.assumptions.slice(0, 4) : []) {
+    const s = cleanText(a, 40);
+    if (s) notes.push(s);
+  }
+  // 與既有事項或前面幾筆完全相同（例如同一張圖傳了兩次）就不再新增。
+  const isDup = (op) => op.t === 'item.add' && [...ctx.doc.items, ...added].some((it) => sameItem(it, op.item));
+  const rawOps = result.understood === true && Array.isArray(result.ops) ? result.ops : [];
+  if (rawOps.length > MAX_IMAGE_OPS) skipped += rawOps.length - MAX_IMAGE_OPS;
+  for (const raw of rawOps.slice(0, MAX_IMAGE_OPS)) {
+    const p = planOne(raw, ctx);
+    const op = p?.ops[0];
+    if (!op) { skipped += 1; continue; }
+    if (isDup(op)) { duplicates += 1; continue; }
+    if (op.id) {
+      if (touched.has(op.id)) { skipped += 1; continue; }
+      touched.add(op.id);
+    }
+    if (op.t === 'item.add') added.push(op.item);
+    ops.push(op);
+    lines.push(p.lines[0]);
+    notes.push(...p.notes);
+  }
+  const seen = [];
+  for (const o of (Array.isArray(result.options) ? result.options : []).slice(0, MAX_OPTIONS)) {
+    const p = planOne(o?.op, ctx);
+    const op = p?.ops[0];
+    if (!op || isDup(op) || (op.id && touched.has(op.id))) continue;
+    if (seen.includes(p.lines[0])) continue;
+    seen.push(p.lines[0]);
+    options.push({ text: p.lines[0], reason: cleanText(o.reason, 24), op: o.op });
+  }
+  if (!ops.length && !options.length) {
+    throw new PlanError(duplicates ? '圖片裡的事項先前都已經記過了' : IMAGE_EMPTY);
+  }
+  if (duplicates) notes.push(`有 ${duplicates} 筆先前已記過，沒有重複新增`);
+  if (skipped) notes.push(`有 ${skipped} 筆讀不清楚，已略過`);
+  return { ops, lines, notes: [...new Set(notes)].slice(0, 5), options, skipped, duplicates };
 }

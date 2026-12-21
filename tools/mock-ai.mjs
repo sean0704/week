@@ -128,6 +128,23 @@ function suggestReply(user) {
   return { suggestions: out.slice(0, 8) };
 }
 
+// 模擬「讀到一張學校行事曆」：三筆有把握（其中一筆故意不合格）、兩筆不確定。
+function imageReply(note) {
+  const who = { scope: 'current', member_ids: [] };
+  const add = (title, when) => ({ action: 'add', target_id: '', title, who, when: { ...W0, type: 'once', ...when } });
+  const ops = [
+    add('段考', { year_ref: 'absolute', year_value: 2027, month: 3, day: 24, duration_days: 2 }),
+    add('校外教學', { year_ref: 'absolute', year_value: 2027, month: 4, day: 9 }),
+    { ...add('壞掉的一筆', { year_ref: 'absolute', year_value: 2027, month: 2, day: 3 }), who: { scope: 'members', member_ids: ['m9'] } },
+  ];
+  const options = note.includes('模擬只有選項') ? [] : [
+    { reason: '日期看不清楚', op: add('家長日', { year_ref: 'absolute', year_value: 2027, month: 3, day: 6 }) },
+    { reason: '可能只有高年級', op: add('畢業旅行', { year_ref: 'absolute', year_value: 2027, month: 5, day: 12, duration_days: 3 }) },
+  ];
+  if (note.includes('模擬只有選項')) return { understood: true, ops: [], options: [{ reason: '看不出是不是你們的', op: ops[0] }], assumptions: [] };
+  return { understood: true, ops, options, assumptions: ['圖上是 116 年，換算為 2027'] };
+}
+
 const message = (model, text, stop_reason = 'end_turn') => ({
   id: 'msg_mock', type: 'message', role: 'assistant', model,
   content: [{ type: 'text', text }], stop_reason, stop_sequence: null,
@@ -135,7 +152,7 @@ const message = (model, text, stop_reason = 'end_turn') => ({
 });
 const error = (status, type, msg) => ({ status, body: { type: 'error', error: { type, message: msg } } });
 
-export const mockStats = { calls: 0, suggestCalls: 0, last: null };
+export const mockStats = { calls: 0, suggestCalls: 0, imageCalls: 0, last: null };
 
 // 回傳 { status, body } 或 { drop: true }（模擬斷線）。
 export function mockMessages(headers, req) {
@@ -151,7 +168,19 @@ export function mockMessages(headers, req) {
   if (fmt?.type !== 'json_schema' || fmt.schema?.type !== 'object' || !req.max_tokens || !Array.isArray(req.messages)) {
     return error(400, 'invalid_request_error', 'bad request shape');
   }
-  const user = String(req.messages.at(-1)?.content ?? '');
+  const content = req.messages.at(-1)?.content;
+  const blocks = Array.isArray(content) ? content : [{ type: 'text', text: String(content ?? '') }];
+  const user = blocks.filter((b) => b.type === 'text').map((b) => b.text).join('');
+  const image = blocks.find((b) => b.type === 'image');
+  if (image) {
+    mockStats.imageCalls += 1;
+    if (image.source?.type !== 'base64' || !/^image\/(jpeg|png|webp|gif)$/.test(image.source.media_type) || !image.source.data) {
+      return error(400, 'invalid_request_error', 'bad image block');
+    }
+    const note = /<note>\n([\s\S]*?)\n<\/note>/.exec(user)?.[1] ?? '';
+    if (note.includes('模擬空白')) return { status: 200, body: message(req.model, JSON.stringify({ understood: false, ops: [], options: [], assumptions: [] })) };
+    return { status: 200, body: message(req.model, JSON.stringify(imageReply(note))) };
+  }
   if (String(req.system).includes('建議產生器')) {
     mockStats.suggestCalls += 1;
     return { status: 200, body: message(req.model, JSON.stringify(suggestReply(user))) };

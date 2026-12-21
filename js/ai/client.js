@@ -21,9 +21,9 @@ const MESSAGES = {
 
 export const aiMessage = (kind) => MESSAGES[kind] ?? MESSAGES.bad;
 
-async function send(apiKey, body, withFallback) {
+async function send(apiKey, body, withFallback, timeoutMs = AI.timeoutMs) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), AI.timeoutMs);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(AI.url, {
       method: 'POST',
@@ -52,20 +52,26 @@ async function send(apiKey, body, withFallback) {
 }
 
 // 回傳解析後的 JSON 物件；失敗時丟出 AIError。
-export async function callClaude({ apiKey, system, user, schema }) {
+// image（選填）：{ mediaType, data }，data 為 base64。圖片只隨這一次請求送出，不會儲存。
+export async function callClaude({ apiKey, system, user, schema, image, timeoutMs }) {
   if (!apiKey) throw new AIError('nokey', MESSAGES.nokey);
   const body = {
     model: AI.model,
     max_tokens: AI.maxTokens,
     system,
-    messages: [{ role: 'user', content: user }],
+    messages: [{
+      role: 'user',
+      content: image
+        ? [{ type: 'image', source: { type: 'base64', media_type: image.mediaType, data: image.data } }, { type: 'text', text: user }]
+        : user,
+    }],
     output_config: { effort: AI.effort, format: { type: 'json_schema', schema } },
   };
   const useFallback = AI.refusalFallback && !AI.model.includes('haiku');
-  let { res, data } = await send(apiKey, body, useFallback);
+  let { res, data } = await send(apiKey, body, useFallback, timeoutMs);
   // 備援參數若不被接受，改用不含備援的請求再試一次。
   if (useFallback && res.status === 400 && !/credit balance/i.test(String(data?.error?.message ?? ''))) {
-    ({ res, data } = await send(apiKey, body, false));
+    ({ res, data } = await send(apiKey, body, false, timeoutMs));
   }
   if (!res.ok) {
     const msg = String(data?.error?.message ?? '');

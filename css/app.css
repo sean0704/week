@@ -314,3 +314,29 @@ button { cursor: pointer; }
 .field[type="date"] { min-width: 0; }
 .seg { justify-self: start; }
 .stats { margin-top: .4rem; }
+
+/* ---- 圖片辨識 ---- */
+.attach {
+  display: flex; align-items: center; gap: .6rem; padding: .4rem .4rem .4rem .5rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+}
+.attach-thumb { width: 44px; height: 44px; border-radius: 8px; flex: none; }
+.attach-text { flex: 1; min-width: 0; display: grid; font-size: .8125rem; color: var(--muted); }
+.attach-text strong { color: var(--ink); font-size: .9rem; }
+.opts { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 14px; padding: .3rem .4rem .5rem .8rem; box-shadow: var(--shadow); }
+.opts-head { display: flex; align-items: center; font-size: .8125rem; color: var(--muted); font-weight: 600; }
+.opts-head span { flex: 1; }
+.opts-head .icon-btn { width: 34px; height: 34px; }
+.opts-list { display: grid; gap: .35rem; max-height: 34dvh; overflow-y: auto; padding-right: .4rem; }
+.opt {
+  display: grid; gap: .05rem; text-align: left; min-height: 44px; padding: .4rem .7rem;
+  border: 1px dashed var(--muted); border-radius: 10px; background: transparent;
+}
+.opt:hover { border-style: solid; background: var(--paper); }
+.opt-text { font-weight: 600; overflow-wrap: anywhere; }
+.opt-reason { font-size: .75rem; color: var(--muted); }
+@media (min-width: 900px) {
+  .cmd { grid-template-areas: "attach" "form" "sugg" "result" "opts"; }
+  .attach { grid-area: attach; }
+  .opts { grid-area: opts; }
+}

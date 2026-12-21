@@ -66,5 +66,6 @@ export const ICONS = {
   left: 'M15 6l-6 6 6 6',
   right: 'M9 6l6 6-6 6',
   plus: 'M12 5v14M5 12h14',
+  image: 'M4 6h16v12H4zM4 15l4-4 4 4 3-3 5 5M15.5 9.5h.01',
   undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',
 };

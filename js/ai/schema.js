@@ -25,8 +25,8 @@ export const WHEN_SCHEMA = obj({
 });
 
 export const OP_SCHEMA = obj({
-  action: en(['add', 'update', 'delete', 'complete'], '新增／修改既有事項／刪除既有事項／標記既有事項完成'),
-  target_id: str('update、delete、complete 時填既有事項的 id（必須來自提供的清單）；add 填空字串'),
+  action: en(['add', 'update', 'delete'], '新增／修改既有事項／刪除既有事項'),
+  target_id: str('update、delete 時填既有事項的 id（必須來自提供的清單）；add 填空字串'),
   title: str('事項的簡短名稱（不含時間與人名）；update 時不改名稱就填空字串'),
   who: obj({
     scope: en(['current', 'family', 'members', 'unchanged'], '沒說是誰＝current；說全家／大家＝family；說了稱呼或別名＝members；update 不改對象＝unchanged'),

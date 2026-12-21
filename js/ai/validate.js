@@ -1,7 +1,6 @@
 // 驗證 AI 回傳的操作，並轉成內部 ops。任何一項不合格就整次不套用。
 import { resolveWhen, describeWhen, ResolveError } from '../core/resolve.js';
-import { occurrences, membersOf } from '../core/expand.js';
-import { addDays, diffDays, parse } from '../core/dates.js';
+import { diffDays, parse } from '../core/dates.js';
 import { cleanText, LIMITS } from '../core/schema.js';
 
 export class PlanError extends Error {}
@@ -72,15 +71,6 @@ function inheritFromOld(spec, old) {
   }
 }
 
-function pickOccurrence(item, doc, today) {
-  if (item.when.type === 'once') return item.when.start;
-  const m = membersOf(item, doc)[0];
-  if (!m) return null;
-  const list = occurrences(item, addDays(today, -400), addDays(today, 366 * 5), m).filter((o) => !item.done.includes(o.key));
-  const next = list.find((o) => o.end >= addDays(today, -14)) ?? list[list.length - 1];
-  return next?.key ?? null;
-}
-
 // result：AI 的 JSON。ctx：{ doc, selected, today, newId }。
 // 回傳 { ops, lines, notes }。
 export function planFromAI(result, ctx, { maxOps = MAX_OPS } = {}) {
@@ -120,11 +110,6 @@ export function planFromAI(result, ctx, { maxOps = MAX_OPS } = {}) {
       if (action === 'delete') {
         ops.push({ t: 'item.remove', id: item.id, rev: item.rev });
         lines.push(`刪除「${item.title}」・${whoLabel(item.who, ctx.doc)}・${describeWhen(item.when)}`);
-      } else if (action === 'complete') {
-        const key = pickOccurrence(item, ctx.doc, ctx.today);
-        if (!key) throw new PlanError(NOT_UNDERSTOOD);
-        ops.push({ t: 'item.done', id: item.id, key, on: true });
-        lines.push(`完成「${item.title}」`);
       } else if (action === 'update') {
         const set = {};
         const title = cleanText(raw.title, LIMITS.title);

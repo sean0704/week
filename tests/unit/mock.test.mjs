@@ -75,8 +75,6 @@ test('一句多件事，接著修改與刪除', () => {
   assert.deepEqual([r.doc.items[0].when.start, r.doc.items[0].when.end], ['2027-02-01', '2027-02-07']);
   r = say(r.doc, 'm1', '刪掉健康檢查');
   assert.deepEqual(r.doc.items.map((i) => i.title), ['出國', '洗牙']);
-  r = say(r.doc, 'm1', '洗牙完成了');
-  assert.deepEqual(r.doc.items[1].done, ['2027-03-01']);
 });
 
 test('看不懂的句子不做任何變更', () => {

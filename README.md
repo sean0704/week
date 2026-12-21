@@ -115,7 +115,7 @@ node tests/ai-eval/run.mjs --dry      # 不呼叫 API，只檢查測試句並估
 ANTHROPIC_API_KEY=... node tests/ai-eval/run.mjs
 ```
 
-會把 `tests/ai-eval/cases.mjs` 的 26 句分別送給 Opus 5.5、Sonnet 5.5、Haiku 5.5，列出正確率、回應時間與實際花費。
+會把 `tests/ai-eval/cases.mjs` 的 25 句分別送給 Opus 5.5、Sonnet 5.5、Haiku 5.5，列出正確率、回應時間與實際花費。
 金鑰只從環境變數讀取；請在自己的終端機執行，並避免讓金鑰留在 shell 歷史紀錄（例如先 `read -s ANTHROPIC_API_KEY; export ANTHROPIC_API_KEY`）。
 
 ## 規則摘要

@@ -32,7 +32,6 @@ export const CASES = [
   ] },
   { say: '日本旅行改到五月初', selected: 'm1', expect: [{ id: 'i_seedtrip01', when: once('2027-05-01', '2027-05-07') }], count: 3 },
   { say: '把洗牙刪掉', selected: 'm1', gone: ['i_seeddent01'], count: 2 },
-  { say: '洗牙做完了', selected: 'm1', expect: [{ id: 'i_seeddent01', done: ['2027-01-12'] }], count: 3 },
   { say: '健康檢查改成每年一次', selected: 'm2', expect: [{ id: 'i_seedcheck1', when: { type: 'recur', every: 1, unit: 'year' } }], count: 3 },
   { say: '每個月 31 號繳房貸', selected: 'family', expect: [{ title: '房貸', who: 'family', when: { type: 'recur', every: 1, unit: 'month', anchor: { kind: 'day', day: 31 } } }] },
   // 過去的事

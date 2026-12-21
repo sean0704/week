@@ -188,11 +188,9 @@ button { cursor: pointer; }
 .occ-list { display: grid; gap: .1rem; }
 .occ { display: flex; align-items: flex-start; gap: .25rem; border-bottom: 1px solid var(--line); }
 .occ:last-child { border-bottom: 0; }
-.done-box { width: 22px; height: 22px; margin: 13px 8px 0 2px; accent-color: var(--ok); flex: none; }
 .occ-main { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: .6rem .25rem; display: grid; gap: .15rem; border-radius: 8px; }
 .occ-main:hover { background: color-mix(in srgb, var(--cell) 50%, transparent); }
 .occ-title { font-weight: 650; }
-.occ.is-done .occ-title { text-decoration: line-through; color: var(--muted); }
 .occ-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; font-size: .8125rem; color: var(--muted); }
 .occ-date { font-variant-numeric: tabular-nums; }
 .occ-remain { color: var(--accent); font-weight: 650; }
@@ -343,8 +341,7 @@ button { cursor: pointer; }
 
 /* ---- 回顧 ---- */
 .past-title { margin-top: 1.6rem; }
-.past-list .done-box { display: none; }
-.past-list .occ-main { padding-left: .1rem; }
+.past-list .past-list .occ-main { padding-left: .1rem; }
 .occ-ago { color: var(--muted); }
 .past-more { margin-top: .5rem; }
 
@@ -353,3 +350,6 @@ button { cursor: pointer; }
 .gate-card .check { min-height: 36px; }
 
 .pin::placeholder { font-size: 1rem; letter-spacing: .1em; font-family: var(--sans); color: var(--muted); opacity: .7; }
+
+.save { transition: opacity .4s; }
+.save.idle { opacity: 0; pointer-events: none; }

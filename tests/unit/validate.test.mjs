@@ -70,12 +70,11 @@ test('修改：只改對象或名稱', () => {
   assert.throws(() => planFromAI(ok([aiOp('update', { target_id: 'i_chk001', who: { scope: 'unchanged', member_ids: [] } })]), ctx(doc)), PlanError);
 });
 
-test('刪除與完成', () => {
+test('刪除；已移除的「完成」動作不套用', () => {
   const doc = seeded();
-  const p = planFromAI(ok([aiOp('delete', { target_id: 'i_chk001' }), aiOp('complete', { target_id: 'i_trip01' })]), ctx(doc));
-  assert.deepEqual(p.ops, [{ t: 'item.remove', id: 'i_chk001', rev: 1 }, { t: 'item.done', id: 'i_trip01', key: '2027-01-25', on: true }]);
-  const c = planFromAI(ok([aiOp('complete', { target_id: 'i_chk001' })]), ctx(doc));
-  assert.equal(c.ops[0].key, '2026-12-01');
+  const p = planFromAI(ok([aiOp('delete', { target_id: 'i_chk001' })]), ctx(doc));
+  assert.deepEqual(p.ops, [{ t: 'item.remove', id: 'i_chk001', rev: 1 }]);
+  assert.throws(() => planFromAI(ok([aiOp('complete', { target_id: 'i_trip01' })]), ctx(doc)), PlanError);
 });
 
 test('里程碑在全家且無法判斷對象 → 不套用', () => {

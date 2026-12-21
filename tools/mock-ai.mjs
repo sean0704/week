@@ -88,10 +88,6 @@ function parseClause(clause, ctx, items) {
     const it = findItem(text.replace(/刪掉|刪除|取消|不用了/g, ''));
     return it ? { action: 'delete', target_id: it.id, title: '', who: { scope: 'unchanged', member_ids: [] }, when: { ...W0 } } : null;
   }
-  if (/完成了?|做完了?|已經.+了/.test(text) && !/每/.test(text)) {
-    const it = findItem(text.replace(/完成了?|做完了?|已經/g, ''));
-    return it ? { action: 'complete', target_id: it.id, title: '', who: { scope: 'unchanged', member_ids: [] }, when: { ...W0 } } : null;
-  }
   const change = /(.+?)(改成|改到|改為|延到|提前到|換成)(.+)/.exec(text);
   if (change) {
     const it = findItem(change[1]);

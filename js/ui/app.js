@@ -11,6 +11,8 @@ import { openWeek, openYear, openSheet, closeAll } from './sheet.js';
 import { openMembers } from './members.js';
 import { openBackup } from './backup.js';
 
+let lastSave = null, savedUntil = 0, savedTimer = 0;
+
 let nodes = null;
 let lastKey = '';
 
@@ -62,7 +64,15 @@ function openMenu() {
 
 function paintSave() {
   const s = state.save;
-  nodes.save.className = 'save ' + s;
+  // 「已儲存」只在剛存好後顯示幾秒；平常（含剛打開網頁）不顯示。
+  if (s === 'saved' && lastSave !== 'saved' && lastSave !== null) {
+    savedUntil = Date.now() + 3000;
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => nodes.save.classList.add('idle'), 3000);
+  }
+  if (s !== 'saved') clearTimeout(savedTimer);
+  lastSave = s;
+  nodes.save.className = 'save ' + s + (s === 'saved' && Date.now() >= savedUntil ? ' idle' : '');
   nodes.save.textContent = s === 'saved' ? '已儲存' : s === 'saving' ? '儲存中…' : '⚠ 尚未儲存・點此重試';
   nodes.save.title = s === 'failed' ? state.saveMessage : '';
   nodes.save.disabled = s !== 'failed';

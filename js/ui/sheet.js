@@ -86,12 +86,7 @@ const md = (s) => { const p = parse(s); return `${p.m}/${p.d}`; };
 // 某一次發生的一列（面板與近期清單共用外觀）。
 export function occurrenceRow(row, { doc, onEdit, showDate = true }) {
   const it = row.item;
-  const check = el('input', {
-    type: 'checkbox', class: 'done-box', checked: row.done, ariaLabel: `標記「${it.title}」完成`,
-    onchange: () => act([{ t: 'item.done', id: it.id, key: row.key, on: check.checked }], (check.checked ? '完成：' : '取消完成：') + it.title, [`${check.checked ? '完成' : '取消完成'}「${it.title}」`]),
-  });
-  return el('li', { class: 'occ' + (row.done ? ' is-done' : '') },
-    check,
+  return el('li', { class: 'occ' },
     el('button', { class: 'occ-main', onclick: () => onEdit(it, row) },
       el('span', { class: 'occ-title', text: it.title }),
       el('span', { class: 'occ-meta' },

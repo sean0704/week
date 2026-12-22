@@ -1,6 +1,6 @@
 // ★ 唯一設定檔。更換模型或思考深度只要改這裡的一行。
 export const AI = {
-  model: 'claude-opus-5-5', // 可換成 'claude-sonnet-5-5' 或 'claude-haiku-5-5'
+  model: 'claude-opus-5-6', // 可換成 'claude-sonnet-5-5' 或 'claude-haiku-5-5'
   effort: 'low', // 思考深度：low / medium / high
   maxTokens: 16000,
   timeoutMs: 30000,

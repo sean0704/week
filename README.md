@@ -35,7 +35,7 @@
 只改 `js/config.js` 這一處：
 
 ```js
-export const AI = { model: 'claude-opus-5-5', effort: 'low', ... };
+export const AI = { model: 'claude-opus-5-6', effort: 'low', ... };
 ```
 
 `refusalFallback: true` 表示模型拒答時由 Anthropic 自動改用備援模型（Haiku 不適用）；不需要可改成 `false`。

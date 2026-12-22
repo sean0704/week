@@ -15,7 +15,7 @@ import { mockMessages } from '../../tools/mock-ai.mjs';
 import { CASES, SEED, TODAY } from './cases.mjs';
 
 // 每百萬 token 的美元價格（輸入／輸出）。價格若有調整請更新這裡。
-const PRICE = { 'claude-opus-5-5': [4, 20], 'claude-sonnet-5-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5] };
+const PRICE = { 'claude-opus-5-6': [4, 20], 'claude-opus-5-5': [4, 20], 'claude-sonnet-5-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5] };
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');
 const mi = args.indexOf('--models');
